@@ -12,6 +12,7 @@ import {
 
 const RADIUS_KM = 3;
 const DEFAULT_CENTER = [28.6139, 77.209]; // Default: New Delhi
+const STORAGE_KEY = "strayhelp_reports_v1";
 
 const CATEGORIES = {
   food: { label: "Food & Water", color: "#16a34a", bg: "bg-green-600" },
@@ -94,7 +95,14 @@ export default function App() {
   const userMarkerRef = useRef(null);
 
   const [userLocation, setUserLocation] = useState(DEFAULT_CENTER);
-  const [reports, setReports] = useState(INITIAL_REPORTS);
+  const [reports, setReports] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : INITIAL_REPORTS;
+    } catch {
+      return INITIAL_REPORTS;
+    }
+  });
   const [filter, setFilter] = useState("all");
   const [selectedReport, setSelectedReport] = useState(null);
 
@@ -108,6 +116,14 @@ export default function App() {
 
   const [celebrating, setCelebrating] = useState(false);
   const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+    } catch (err) {
+      console.warn("Could not save reports to localStorage:", err);
+    }
+  }, [reports]);
 
   useEffect(() => {
     if (mapRef.current) return;
@@ -214,7 +230,11 @@ export default function App() {
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPhotoPreview(URL.createObjectURL(file));
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPhotoPreview(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = (e) => {
@@ -227,7 +247,7 @@ export default function App() {
       caption: caption.trim(),
       lat: pinCoords[0],
       lng: pinCoords[1],
-      photoUrl: photoPreview || "/stray1.jpg",
+      photoUrl: photoPreview || "/food_dog.jpeg",
       status: "open",
       createdAt: "Just now",
     };
