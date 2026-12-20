@@ -2,7 +2,7 @@
 
 A mobile-first, community-driven web application that helps people spot, report, and care for stray animals within a 3 km radius.
 
-- **Live Demo:** https://strayhelp.amplifyapp.com
+- **Live Demo:** https://strayhelp.amplify.app
 - **Repository:** https://github.com/jun-rn/StrayHelp
 
 ---
